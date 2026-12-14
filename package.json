@@ -1,0 +1,23 @@
+{
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "test": "node --test",
+    "seed": "node seed.js",
+    "postman:test": "newman run postman/rental-mobil.collection.json -e postman/rental-mobil.environment.json",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:preview": "npm --prefix frontend run preview"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}

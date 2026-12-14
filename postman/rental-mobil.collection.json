@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "Rental Mobil CRUD + JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bearerToken", "value": "" },
+    { "key": "adminBearerToken", "value": "" },
+    { "key": "carId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Register berhasil atau sudah terdaftar', function () { pm.expect([201, 409]).to.include(pm.response.code); });"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"staf1\",\n  \"password\": \"rahasia123\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Login berhasil', function () { pm.response.to.have.status(200); });",
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('bearerToken', 'Bearer ' + body.token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"staf1\",\n  \"password\": \"rahasia123\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Login admin berhasil', function () { pm.response.to.have.status(200); });",
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('adminBearerToken', 'Bearer ' + body.token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"adminrahasia\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Me berhasil', function () { pm.response.to.have.status(200); });",
+            "pm.test('Respons memuat role', function () { pm.expect(pm.response.json()).to.have.property('role'); });"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "{{bearerToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Me Tanpa Token",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Ditolak tanpa token', function () { pm.response.to.have.status(401); });",
+            "pm.test('Pesan token tidak ditemukan', function () { pm.expect(pm.response.json().message).to.eql('Token tidak ditemukan'); });"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "Get All",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/cars?page=1&limit=10&sort=merek" }
+        },
+        {
+          "name": "Filter Toyota",
+          "request": { "method": "GET", "url": "{{baseUrl}}/cars?merek=Toyota" }
+        },
+        {
+          "name": "Create",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+            "const body = pm.response.json();",
+            "pm.collectionVariables.set('carId', body._id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{bearerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"platNomor\": \"B 1234 TES\",\n  \"merek\": \"Suzuki\",\n  \"model\": \"Ertiga\",\n  \"tahun\": 2024,\n  \"hargaSewaPerHari\": 450000\n}" },
+            "url": "{{baseUrl}}/cars"
+          }
+        },
+        {
+          "name": "Update",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{bearerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"hargaSewaPerHari\": 500000\n}" },
+            "url": "{{baseUrl}}/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "Delete Oleh Staf",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Staf tidak dapat menghapus', function () { pm.response.to.have.status(403); });"
+          ] } }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "{{bearerToken}}" }],
+            "url": "{{baseUrl}}/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "Delete Oleh Admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Admin dapat menghapus', function () { pm.response.to.have.status(204); });"
+          ] } }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "{{adminBearerToken}}" }],
+            "url": "{{baseUrl}}/cars/{{carId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

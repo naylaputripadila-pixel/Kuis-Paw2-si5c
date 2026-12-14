@@ -1,0 +1,8 @@
+{
+  "name": "Rental Mobil Local",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "enabled": true },
+    { "key": "token", "value": "", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}
