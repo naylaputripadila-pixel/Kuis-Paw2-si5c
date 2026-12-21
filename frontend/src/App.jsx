@@ -5,6 +5,7 @@ import WajibLogin from './components/WajibLogin.jsx';
 import AuthForm from './pages/AuthForm.jsx';
 import ResourcePage from './pages/ResourcePage.jsx';
 import CustomerPage from './pages/CustomerPage.jsx';
+import RentalManagementPage from './pages/RentalManagementPage.jsx';
 import { rentalMobil } from './resources.jsx';
 
 function NotFound() {
@@ -52,6 +53,15 @@ export default function App() {
         <Route
           path={rentalMobil.path}
           element={<ResourcePage config={rentalMobil} />}
+        />
+
+        <Route
+          path="/rentals"
+          element={
+            <WajibLogin>
+              <RentalManagementPage />
+            </WajibLogin>
+          }
         />
 
         {/* Halaman Akun */}

@@ -5,7 +5,7 @@ export const rentalMobil = {
   title: 'Armada rental',
   single: 'Mobil',
   endpoint: '/cars',
-  writeRoles: ['admin', 'staf'],
+  writeRoles: ['admin'],
   deleteRoles: ['admin'],
   fields: [
     { name: 'platNomor', label: 'Nomor polisi', required: true, placeholder: 'B 1234 ABC' },

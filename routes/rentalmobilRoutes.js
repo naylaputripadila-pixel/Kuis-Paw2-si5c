@@ -6,8 +6,8 @@ const requireRole = require('../middlewares/requireRole');
 
 router.get('/', rentalmobilController.getAll);
 router.get('/:id', rentalmobilController.getById);
-router.post('/', verifyToken, rentalmobilController.create);
-router.put('/:id', verifyToken, rentalmobilController.update);
+router.post('/', verifyToken, requireRole('admin'), rentalmobilController.create);
+router.put('/:id', verifyToken, requireRole('admin'), rentalmobilController.update);
 router.delete('/:id', verifyToken, requireRole('admin'), rentalmobilController.remove);
 
 module.exports = router;

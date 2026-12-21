@@ -14,8 +14,10 @@ async function findUser(username) {
   return inMemoryUsers.find((user) => user.username === normalized) || null;
 }
 
+exports.getInMemoryUsers = () => inMemoryUsers;
+
 exports.register = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, nama = '', noTelepon = '', alamat = '' } = req.body;
   if (typeof password !== 'string' || password.length < 8) {
     throw errorHttp(400, 'password wajib diisi, minimal 8 karakter');
   }
@@ -32,12 +34,34 @@ exports.register = async (req, res) => {
   const hashed = await bcrypt.hash(password, 10);
   let user;
   if (isMongoConnected()) {
-    user = await User.create({ username: normalized, password: hashed });
+    user = await User.create({
+      username: normalized,
+      password: hashed,
+      nama: typeof nama === 'string' ? nama.trim() : '',
+      noTelepon: typeof noTelepon === 'string' ? noTelepon.trim() : '',
+      alamat: typeof alamat === 'string' ? alamat.trim() : '',
+    });
   } else {
-    user = { _id: String(nextUserId++), username: normalized, password: hashed, role: 'staf' };
+    user = {
+      _id: String(nextUserId++),
+      username: normalized,
+      password: hashed,
+      nama: typeof nama === 'string' ? nama.trim() : '',
+      noTelepon: typeof noTelepon === 'string' ? noTelepon.trim() : '',
+      alamat: typeof alamat === 'string' ? alamat.trim() : '',
+      role: 'staf',
+      createdAt: new Date(),
+    };
     inMemoryUsers.push(user);
   }
-  res.status(201).json({ id: String(user._id), username: user.username });
+  res.status(201).json({
+    id: String(user._id),
+    username: user.username,
+    nama: user.nama,
+    noTelepon: user.noTelepon,
+    alamat: user.alamat,
+    role: user.role,
+  });
 };
 
 exports.login = async (req, res) => {
